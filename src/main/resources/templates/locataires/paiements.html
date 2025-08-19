@@ -1,0 +1,63 @@
+<!-- templates/locataires/paiements.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout(~{::body})}">
+<body>
+<div th:fragment="content">
+    <h3>Mes paiements</h3>
+
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Mois</th>
+            <th>Montant</th>
+            <th>Statut</th>
+            <th>Payé le</th>
+            <th>Reçu</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${data.content}">
+            <td th:text="${#temporals.format(p.dateEcheance,'MM/yyyy')}">08/2025</td>
+            <td th:text="${#numbers.formatDecimal(p.montant,1,0)} + ' FCFA'">0 FCFA</td>
+            <td>
+        <span class="badge"
+              th:classappend="${
+                p.datePaiement != null ? 'bg-success' :
+                (T(java.time.LocalDate).now().isAfter(p.dateEcheance) ? 'bg-danger' : 'bg-secondary')
+              }"
+              th:text="${
+                p.datePaiement != null ? 'PAYE' :
+                (T(java.time.LocalDate).now().isAfter(p.dateEcheance) ? 'EN_RETARD' : 'À payer')
+              }">À payer</span>
+            </td>
+            <td th:text="${p.datePaiement != null ? #temporals.format(p.datePaiement,'dd/MM/yyyy') : '-'}">-</td>
+            <td>
+                <a th:if="${p.datePaiement != null}"
+                   th:href="@{|/paiements/${p.id}/recu.pdf|}" target="_blank">Reçu PDF</a>
+            </td>
+        </tr>
+
+        <tr th:if="${data.content.isEmpty()}">
+            <td colspan="5" class="text-center text-muted">Aucun paiement.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav th:if="${data.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${data.first}? 'disabled'">
+                <a class="page-link" th:href="@{|/mes-paiements?page=${data.number-1}|}">Précédent</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, data.totalPages-1)}"
+                th:classappend="${i==data.number}? 'active'">
+                <a class="page-link" th:text="${i+1}" th:href="@{|/mes-paiements?page=${i}|}"></a>
+            </li>
+            <li class="page-item" th:classappend="${data.last}? 'disabled'">
+                <a class="page-link" th:href="@{|/mes-paiements?page=${data.number+1}|}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

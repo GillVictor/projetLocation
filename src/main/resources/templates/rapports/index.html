@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{_layout :: layout(~{::body})}">
+<body>
+<div th:fragment="content">
+    <h3>Rapports</h3>
+
+
+    <form class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Type</label>
+            <select id="type" class="form-select" th:field="*{criteria.type}">
+                <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Du</label>
+            <input type="date" class="form-control" id="start">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Au</label>
+            <input type="date" class="form-control" id="end">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Immeuble (optionnel)</label>
+            <input type="number" class="form-control" id="immeubleId" placeholder="Id">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Propriétaire (optionnel)</label>
+            <input type="number" class="form-control" id="proprietaireId" placeholder="Id">
+        </div>
+        <div class="col-12">
+            <a class="btn btn-outline-success" id="btnExcel">Exporter Excel</a>
+            <a class="btn btn-outline-danger" id="btnPdf">Exporter PDF</a>
+        </div>
+    </form>
+
+
+    <script>
+        function buildQuery(){
+            const p = new URLSearchParams({
+                type: document.getElementById('type').value,
+                start: document.getElementById('start').value,
+                end: document.getElementById('end').value,
+                proprietaireId: document.getElementById('proprietaireId').value,
+                immeubleId: document.getElementById('immeubleId').value,
+            });
+            return p.toString();
+        }
+        document.getElementById('btnExcel').addEventListener('click', function(e){
+            e.preventDefault(); window.location = '/rapports/export/excel?' + buildQuery();
+        });
+        document.getElementById('btnPdf').addEventListener('click', function(e){
+            e.preventDefault(); window.location = '/rapports/export/pdf?' + buildQuery();
+        });
+    </script>
+</div>
+</body>
+</html>

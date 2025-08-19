@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout (~{::body})}">
+<head>
+    <title>Inscription</title>
+</head>
+<body>
+<section>
+    <h3 class="mb-3">Créer un compte locataire</h3>
+
+    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+
+    <form th:action="@{/locataires/register}" method="post" th:object="${form}" class="row g-3">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <div class="col-md-6">
+            <label class="form-label">Nom</label>
+            <input class="form-control" th:field="*{nom}" th:classappend="${#fields.hasErrors('nom')}? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{nom}"></div>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input class="form-control" th:field="*{email}" th:classappend="${#fields.hasErrors('email')}? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{email}"></div>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Username</label>
+            <input class="form-control" th:field="*{username}" th:classappend="${#fields.hasErrors('username')}? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{username}"></div>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Mot de passe</label>
+            <input type="password" class="form-control" th:field="*{password}" th:classappend="${#fields.hasErrors('password')}? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{password}"></div>
+        </div>
+
+        <div class="col-12">
+            <button class="btn btn-primary">Créer mon compte</button>
+            <a class="btn btn-link" th:href="@{/login}">J’ai déjà un compte</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>

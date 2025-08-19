@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout(~{::body})}">
+<body>
+<div th:fragment="content">
+
+    <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+    <div th:if="${err}" class="alert alert-danger" th:text="${err}"></div>
+
+    <h3>Mes demandes</h3>
+
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Unité</th>
+            <th>Immeuble</th>
+            <th>Date</th>
+            <th>Statut</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="d : ${data.content}">
+            <td th:text="${d.unite.numero}">A-101</td>
+            <td th:text="${d.unite.immeuble.nom}">Immeuble Alpha</td>
+            <td th:text="${#temporals.format(d.dateCreation,'dd/MM/yyyy HH:mm')}">01/08/2025 10:30</td>
+            <td th:text="${d.statut}">EN_ATTENTE</td>
+        </tr>
+        <tr th:if="${data.content.isEmpty()}">
+            <td colspan="4" class="text-center text-muted">Aucune demande pour le moment.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Pagination (si data est un Page<...>) -->
+    <nav th:if="${data.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${data.first} ? 'disabled'">
+                <a class="page-link" th:href="@{|/mes-demandes?page=${data.number-1}|}">Précédent</a>
+            </li>
+            <li class="page-item"
+                th:each="p : ${#numbers.sequence(0, data.totalPages-1)}"
+                th:classappend="${p} == ${data.number} ? 'active'">
+                <a class="page-link" th:text="${p+1}" th:href="@{|/mes-demandes?page=${p}|}"></a>
+            </li>
+            <li class="page-item" th:classappend="${data.last} ? 'disabled'">
+                <a class="page-link" th:href="@{|/mes-demandes?page=${data.number+1}|}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout(~{::content})}">
+<body>
+<div th:fragment="content" class="container py-3">
+
+    <div class="d-flex align-items-end justify-content-between mb-3">
+        <h3 class="m-0">Tableau de bord</h3>
+        <form class="d-flex" method="get">
+            <input class="form-control form-control-sm me-2" type="date" name="start"
+                   th:value="${s.start != null ? #temporals.format(s.start, 'yyyy-MM-dd') : ''}">
+            <input class="form-control form-control-sm me-2" type="date" name="end"
+                   th:value="${s.end != null ? #temporals.format(s.end, 'yyyy-MM-dd') : ''}">
+            <button class="btn btn-sm btn-primary">Filtrer</button>
+        </form>
+    </div>
+
+    <!-- Cartes de stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="h1" th:text="${s.contratsActifs}">0</div>
+                    <div class="text-muted">Contrats actifs</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="h1" th:text="${#numbers.formatDecimal(s.revenusPeriode,1,'COMMA',0,'POINT')}">0</div>
+                    <div class="text-muted">Revenus (période)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="h1" th:text="${s.loyersImpayesEchus}">0</div>
+                    <div class="text-muted">Loyers impayés échus</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="h1" th:text="${s.demandesEnAttente}">0</div>
+                    <div class="text-muted">Demandes en attente</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parc & utilisateurs -->
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Parc immobilier</div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">Immeubles : <b th:text="${s.nbImmeubles}">0</b></li>
+                        <li class="list-group-item">Unités : <b th:text="${s.nbUnites}">0</b></li>
+                        <li class="list-group-item">Occupées : <b th:text="${s.unitesOccupees}">0</b></li>
+                        <li class="list-group-item">Disponibles : <b th:text="${s.unitesDisponibles}">0</b></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Utilisateurs</div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">Admins : <b th:text="${s.nbAdmins}">0</b></li>
+                        <li class="list-group-item">Propriétaires : <b th:text="${s.nbProprietaires}">0</b></li>
+                        <li class="list-group-item">Locataires : <b th:text="${s.nbLocataires}">0</b></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

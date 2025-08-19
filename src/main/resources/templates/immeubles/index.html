@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout (~{::body})}">
+<body>
+<div th:fragment="layout(content)">
+    <div th:with="title='Accueil', content=~{::content}" th:replace="~{_layout}">...</div>
+    <div id="content" th:fragment="content">
+        <h3>Gestion des locations d’immeubles</h3>
+        <p>Bienvenue. Connectez-vous pour gérer les immeubles et unités.</p>
+    </div>
+</div>
+</body>
+</html>

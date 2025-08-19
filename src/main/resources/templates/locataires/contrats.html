@@ -1,0 +1,62 @@
+<!-- templates/locataires/contrats.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout(~{::body})}">
+<body>
+<div th:fragment="content">
+    <h3>Mes contrats</h3>
+
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Immeuble</th>
+            <th>Unité</th>
+            <th>Début</th>
+            <th>Fin</th>
+            <th>Montant</th>
+<!--            <th>Statut</th>-->
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${data.content}"
+            th:with="
+          today=${T(java.time.LocalDate).now()},
+          enCours=${
+            (c.dateFin == null)
+              ? (not today.isBefore(c.dateDebut))
+              : ((not today.isBefore(c.dateDebut)) and (not today.isAfter(c.dateFin)))
+          },
+          statut=${ enCours ? 'EN_COURS' : ( today.isBefore(c.dateDebut) ? 'A_VENIR' : 'TERMINE' ) }">
+
+            <td th:text="${c.unite.immeuble.nom}">Immeuble</td>
+            <td th:text="${c.unite.numero}">A-101</td>
+            <td th:text="${#temporals.format(c.dateDebut,'dd/MM/yyyy')}">01/08/2025</td>
+            <td th:text="${c.dateFin != null ? #temporals.format(c.dateFin,'dd/MM/yyyy') : '-'}">-</td>
+            <!-- IMPORTANT : ton champ est 'montantMensuel' -->
+            <td th:text="${#numbers.formatDecimal(c.montantMensuel,1,0)}">250000</td>
+<!--            <td th:text="${statut}">EN_COURS</td>-->
+        </tr>
+
+        <tr th:if="${data.content.isEmpty()}">
+            <td colspan="6" class="text-center text-muted">Aucun contrat.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav th:if="${data.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${data.first} ? 'disabled'">
+                <a class="page-link" th:href="@{|/mes-contrats?page=${data.number-1}|}">Précédent</a>
+            </li>
+            <li class="page-item" th:each="p : ${#numbers.sequence(0, data.totalPages-1)}"
+                th:classappend="${p == data.number} ? 'active'">
+                <a class="page-link" th:text="${p+1}" th:href="@{|/mes-contrats?page=${p}|}"></a>
+            </li>
+            <li class="page-item" th:classappend="${data.last} ? 'disabled'">
+                <a class="page-link" th:href="@{|/mes-contrats?page=${data.number+1}|}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

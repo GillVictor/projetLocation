@@ -1,0 +1,44 @@
+<!-- templates/contrats/new.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout(~{::body})}">
+<body>
+<div th:fragment="content">
+    <h3>Nouveau contrat</h3>
+    <form method="post" th:action="@{/admin/contrats}">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Locataire</label>
+                <select name="locataireId" class="form-select" required>
+                    <option th:each="l : ${locataires}" th:value="${l.id}"
+                            th:text="${l.nom + ' (' + l.email + ')'}"></option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Unité (disponible)</label>
+                <select name="uniteId" class="form-select" required>
+                    <option th:each="u : ${unites}" th:value="${u.id}"
+                            th:text="${u.immeuble.nom + ' - ' + u.numero + ' | ' + u.loyer + ' FCFA'}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Début</label>
+                <input class="form-control" type="date" name="dateDebut" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Fin (optionnel)</label>
+                <input class="form-control" type="date" name="dateFin">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Montant</label>
+                <input class="form-control" type="number" step="0.01" name="loyer" required>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary">Créer le contrat</button>
+                <a class="btn btn-secondary" th:href="@{/admin/contrats}">Annuler</a>
+            </div>
+        </div>
+    </form>
+</div>
+</body>
+</html>

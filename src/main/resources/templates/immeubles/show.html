@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title>Détails immeuble</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 th:text="${immeuble.nom}">Immeuble</h3>
+    <div class="d-flex gap-2">
+        <a class="btn btn-warning" th:href="@{|/immeubles/${immeuble.id}/edit|}">Modifier</a>
+        <a class="btn btn-secondary" th:href="@{/immeubles}">← Retour</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Informations</h5>
+                <p><strong>Adresse :</strong> <span th:text="${immeuble.adresse}">adresse</span></p>
+                <p><strong>Description :</strong><br><span th:text="${immeuble.description}">desc</span></p>
+                <p><strong>Équipements :</strong><br><span th:text="${immeuble.equipements}">equip</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Actions rapides</h5>
+                <a class="btn btn-primary w-100 mb-2"
+                   th:href="@{|/unites/new?immeubleId=${immeuble.id}|}">+ Ajouter un appartement</a>
+                <form th:action="@{|/immeubles/${immeuble.id}/delete|}" method="post"
+                      onsubmit="return confirm('Supprimer cet immeuble ?')">
+                    <button class="btn btn-danger w-100">Supprimer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- (Optionnel) Si tu as l’entité UniteLocation et la relation : liste rapide -->
+<div class="card mt-3" th:if="${immeuble.unites != null}">
+    <div class="card-body">
+        <h5 class="card-title">Appartement</h5>
+        <div th:if="${#lists.isEmpty(immeuble.unites)}" class="text-muted">Aucun Appartement.</div>
+        <table class="table table-sm" th:if="${!#lists.isEmpty(immeuble.unites)}">
+            <thead><tr><th>#</th><th>Pièces</th><th>Surface</th><th>Loyer</th><th>Statut</th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${immeuble.unites}">
+                <td th:text="${u.numero}"></td>
+                <td th:text="${u.pieces}"></td>
+                <td th:text="${u.surface}"></td>
+                <td th:text="${u.loyer}"></td>
+                <td th:text="${u.statut}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

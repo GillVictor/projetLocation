@@ -1,0 +1,17 @@
+<!-- templates/locataires/profil.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout(~{::body})}">
+<body>
+<div th:fragment="content">
+    <h3>Mon profil</h3>
+    <div class="card">
+        <div class="card-body">
+            <p><strong>Nom :</strong> <span th:text="${me.nom}">Nom</span></p>
+            <p><strong>Email :</strong> <span th:text="${me.email}">email</span></p>
+            <p><strong>Username :</strong> <span th:text="${me.utilisateur.username}">username</span></p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

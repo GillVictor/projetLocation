@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout(~{::body})}">
+<body>
+<div th:fragment="content">
+    <h3>Voir les paiements d’un contrat</h3>
+    <form method="get" th:action="@{/paiements}">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <select class="form-select" name="contratId">
+                    <option th:each="c : ${contrats}" th:value="${c.id}"
+                            th:text="${'Contrat #' + c.id + ' - ' + c.locataire.nom + ' - ' + c.unite.immeuble.nom + ' ' + c.unite.numero}">
+                    </option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary">Ouvrir</button>
+            </div>
+        </div>
+    </form>
+    <a class="btn btn-outline-secondary mt-3" th:href="@{/contrats/new}">+ Créer un contrat</a>
+</div>
+</body>
+</html>

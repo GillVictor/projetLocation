@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout (~{::body})}">
+<body>
+<h3>Unités de <span th:text="${immeuble.nom}"></span></h3>
+<a th:href="@{/unites/new(immeubleId=${immeuble.id})}" class="btn btn-primary mb-3">+ Ajouter unité</a>
+
+<table class="table table-bordered">
+    <thead>
+    <tr>
+        <th>Numéro</th><th>Surface</th><th>Pièces</th><th>Loyer</th><th>Statut</th><th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="u : ${unites}">
+        <td th:text="${u.numero}"></td>
+        <td th:text="${u.surface}"></td>
+        <td th:text="${u.pieces}"></td>
+        <td th:text="${u.loyer}"></td>
+        <td th:text="${u.statut}"></td>
+        <td>
+            <form th:action="@{|/unites/${u.id}/delete|}" method="post" class="d-inline"
+                  onsubmit="return confirm('Supprimer cette unité ?')">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button class="btn btn-danger btn-sm">Supprimer</button>
+                <a class="btn btn-warning btn-sm"
+                   th:href="@{|/unites/${u.id}/edit|}">Modifier</a>
+
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<div>
+    <span th:text="${unites.number + 1}"></span> / <span th:text="${unites.totalPages}"></span>
+</div>
+</body>
+</html>

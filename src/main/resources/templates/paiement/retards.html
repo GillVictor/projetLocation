@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Paiements en retard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body class="container mt-4">
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Paiements en retard</h3>
+    <a class="btn btn-secondary" th:href="@{/}">← Accueil</a>
+</div>
+
+<table class="table table-bordered table-hover align-middle">
+    <thead class="table-light">
+    <tr>
+        <th>#</th>
+        <th>Date paiement</th>
+        <th>Montant</th>
+        <th>Statut</th>
+        <th>Contrat</th>
+        <th>Locataire</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="p : ${paiements}">
+        <td th:text="${p.id}"></td>
+        <td th:text="${p.datePaiement}"></td>
+        <td th:text="${#numbers.formatDecimal(p.montant, 1, 'COMMA', 2, 'POINT')} + ' €'"></td>
+        <td>
+          <span th:classappend="${p.statut.name() == 'EN_RETARD'} ? 'badge bg-danger' : 'badge bg-success'"
+                th:text="${p.statut}"></span>
+        </td>
+        <td th:text="${p.contrat.id}"></td>
+        <td th:text="${p.contrat.locataire.nom}"></td>
+        <td>
+            <a class="btn btn-outline-primary btn-sm"
+               th:href="@{|/paiements/${p.id}/recu|}">
+                Télécharger reçu (PDF)
+            </a>
+        </td>
+    </tr>
+
+    <tr th:if="${#lists.isEmpty(paiements)}">
+        <td colspan="7" class="text-center text-muted">
+            Aucun paiement en retard 🎉
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

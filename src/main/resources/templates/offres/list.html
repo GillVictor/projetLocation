@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Offres</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- Navbar -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="container py-4">
+    <h2 class="mb-3">Offres disponibles</h2>
+
+    <div th:if="${ok}"  class="alert alert-success" th:text="${ok}"></div>
+    <div th:if="${err}" class="alert alert-danger"  th:text="${err}"></div>
+
+    <!-- Filtres -->
+    <form class="row g-2 align-items-end mb-3" method="get" th:action="@{/offres}">
+        <div class="col-6 col-md-2">
+            <label class="form-label">Min (loyer)</label>
+            <input class="form-control" type="number" step="0.01" name="min" th:value="${min}">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label">Max (loyer)</label>
+            <input class="form-control" type="number" step="0.01" name="max" th:value="${max}">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label">Pièces</label>
+            <select class="form-select" name="pieces">
+                <option th:value="${null}" th:selected="${pieces == null}">Toutes</option>
+                <option th:each="p : ${#numbers.sequence(1,6)}"
+                        th:value="${p}" th:text="${p}"
+                        th:selected="${pieces != null and pieces == p}"></option>
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label">Mot-clé (nom immeuble)</label>
+            <input class="form-control" type="text" name="kw" placeholder="ex: Horizon"
+                   th:value="${kw}">
+        </div>
+        <div class="col-6 col-md-1">
+            <label class="form-label">/page</label>
+            <select class="form-select" name="size">
+                <option th:each="s : ${new int[]{8,12,24}}"
+                        th:value="${s}" th:text="${s}"
+                        th:selected="${s == data.size}"></option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2 d-grid">
+            <button class="btn btn-primary">Chercher</button>
+        </div>
+    </form>
+
+    <!-- Résultats -->
+    <div th:if="${data.empty}" class="alert alert-warning">
+        Aucun résultat pour ces critères.
+    </div>
+
+    <div class="row g-3" th:if="${!data.empty}">
+        <div class="col-12 col-md-6 col-lg-4" th:each="u : ${data.content}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${u.immeuble.nom}">Nom immeuble</h5>
+                    <p class="mb-1"><strong>Adresse:</strong> <span th:text="${u.immeuble.adresse}">Adresse</span></p>
+                    <p class="mb-1">
+                        <strong>Loyer:</strong> <span th:text="${#numbers.formatDecimal(u.loyer,1,0)}"></span> FCFA
+                    </p>
+                    <p class="mb-1">
+                        <strong>Pièces:</strong> <span th:text="${u.pieces}"></span> |
+                        <strong>Surface:</strong> <span th:text="${u.surface}"></span> m²
+                    </p>
+                </div>
+                <div class="card-footer bg-white d-flex gap-2 align-items-center position-relative" style="z-index:2">
+                    <!-- Détails -->
+                    <a class="btn btn-primary"
+                       th:href="@{|/offres/${u.immeuble.id}|}"
+                       onclick="event.stopPropagation()">
+                        Détails
+                    </a>
+
+                    <!-- Authentifié (locataire) : POST /demandes -->
+                    <th:block sec:authorize="hasRole('LOCATAIRE')">
+                        <form th:action="@{/demandes}" method="post" class="d-inline" onsubmit="event.stopPropagation()">
+                            <input type="hidden" name="uniteId" th:value="${u.id}">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button type="submit" class="btn btn-success">Demander</button>
+                        </form>
+
+                        <a class="btn btn-outline-secondary ms-2" th:href="@{/mes-demandes}"
+                           onclick="event.stopPropagation()">Mes demandes</a>
+                    </th:block>
+
+                    <!-- Anonyme -->
+                    <th:block sec:authorize="isAnonymous()">
+                        <a class="btn btn-outline-secondary" th:href="@{/login}" onclick="event.stopPropagation()">
+                            Se connecter pour demander
+                        </a>
+                    </th:block>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav th:if="${data.totalPages > 1}" class="mt-4">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${data.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/offres(page=${data.number-1},size=${data.size},min=${min},max=${max},pieces=${pieces},kw=${kw})}">Précédent</a>
+            </li>
+
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(0, data.totalPages-1)}"
+                th:classappend="${i == data.number} ? 'active'">
+                <a class="page-link"
+                   th:text="${i+1}"
+                   th:href="@{/offres(page=${i},size=${data.size},min=${min},max=${max},pieces=${pieces},kw=${kw})}"></a>
+            </li>
+
+            <li class="page-item" th:classappend="${data.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/offres(page=${data.number+1},size=${data.size},min=${min},max=${max},pieces=${pieces},kw=${kw})}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

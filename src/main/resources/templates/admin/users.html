@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout(~{::body})}">
+<body>
+<div th:fragment="content" class="container py-3">
+
+    <h3 class="mb-3">Utilisateurs par rôle</h3>
+
+    <div class="row">
+        <div class="col-md-4">
+            <h5>Administrateurs</h5>
+            <table class="table table-sm">
+                <thead><tr><th>Id</th><th>Nom</th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${admins}">
+                    <td th:text="${u.id}">Id</td>
+                    <td th:text="${u.username}">Admin</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-md-4">
+            <h5>Propriétaires</h5>
+            <table class="table table-sm">
+                <thead><tr><th>Id</th><th>Nom</th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${proprietaires}">
+                    <td th:text="${u.id}">Id</td>
+                    <td th:text="${u.username}">Proprio</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-md-4">
+            <h5>Locataires</h5>
+            <table class="table table-sm">
+                <thead><tr><th>Id</th><th>Nom</th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${locataires}">
+                    <td th:text="${u.id}">id</td>
+                    <td th:text="${u.username}">Locataire</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

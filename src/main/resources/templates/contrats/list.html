@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des contrats</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<!-- (optionnel) navbar -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Liste des contrats</h2>
+        <a class="btn btn-primary" th:href="@{/admin/contrats/new}">➕ Nouveau contrat</a>
+    </div>
+
+    <!-- flash -->
+    <div th:if="${ok}"  class="alert alert-success" th:text="${ok}"></div>
+    <div th:if="${err}" class="alert alert-danger"  th:text="${err}"></div>
+
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+        <tr>
+            <th>#</th>
+            <th>Locataire</th>
+            <th>Unité</th>
+            <th>Début</th>
+            <th>Fin</th>
+            <th>Montant</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${data.content}">
+            <td th:text="${c.id}">1</td>
+            <!-- PAS de prenom si le champ n’existe pas -->
+            <td th:text="${c.locataire.nom + ' (' + c.locataire.email + ')'}">Nom</td>
+            <td th:text="${c.unite.numero}">A-101</td>
+            <td th:text="${#temporals.format(c.dateDebut,'dd/MM/yyyy')}">01/01/2025</td>
+            <td th:text="${c.dateFin != null ? #temporals.format(c.dateFin,'dd/MM/yyyy') : '-'}">-</td>
+            <td th:text="${c.montantMensuel}">200000</td>
+        </tr>
+
+        <tr th:if="${data.content.isEmpty()}">
+            <td colspan="6" class="text-center text-muted">Aucun contrat.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <nav th:if="${data.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${data.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/admin/contrats(page=${data.number-1},size=${data.size})}">Précédent</a>
+            </li>
+
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(0, data.totalPages-1)}"
+                th:classappend="${i==data.number} ? 'active'">
+                <a class="page-link"
+                   th:text="${i+1}"
+                   th:href="@{/admin/contrats(page=${i},size=${data.size})}"></a>
+            </li>
+
+            <li class="page-item" th:classappend="${data.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/admin/contrats(page=${data.number+1},size=${data.size})}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

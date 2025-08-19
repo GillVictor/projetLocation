@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Tous les paiements</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body class="container mt-4">
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Tous les paiements</h3>
+  <div>
+    <a class="btn btn-outline-secondary me-2" th:href="@{/}">← Accueil</a>
+  </div>
+</div>
+
+<table class="table table-bordered table-hover align-middle">
+  <thead class="table-light">
+  <tr>
+    <th>#</th>
+    <th>Mois (échéance)</th>
+    <th>Date paiement</th>
+    <th>Montant</th>
+    <th>Statut</th>
+    <th>Contrat</th>
+    <th>Locataire</th>
+    <th>Actions</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:each="p : ${paiements}">
+    <td th:text="${p.id}"></td>
+    <td th:text="${#temporals.format(p.dateEcheance, 'MM/yyyy')}"></td>
+
+    <td th:text="${p.datePaiement != null ? #temporals.format(p.datePaiement, 'dd/MM/yyyy') : '-'}">-</td>
+
+    <td th:text="|${#numbers.formatDecimal(p.montant,1,0)} FCFA|">0 FCFA</td>
+
+    <td>
+          <span th:text="${
+                  p.datePaiement != null ? 'PAYE' :
+                  (T(java.time.LocalDate).now().isAfter(p.dateEcheance) ? 'EN_RETARD' : 'À payer')
+                }"
+                th:classappend="${
+                  p.datePaiement != null ? 'badge bg-success' :
+                  (T(java.time.LocalDate).now().isAfter(p.dateEcheance) ? 'badge bg-danger' : 'badge bg-secondary')
+                }"
+                class="badge">À payer</span>
+    </td>
+
+    <td th:text="${p.contrat.id}">1</td>
+    <td th:text="${p.contrat.locataire.nom}">Locataire</td>
+
+    <td class="text-nowrap">
+      <form th:if="${p.datePaiement == null}"
+            th:action="@{|/paiements/${p.id}/payer|}" method="post" class="d-inline">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button class="btn btn-sm btn-success">Marquer payé</button>
+      </form>
+      <a class="btn btn-sm btn-outline-primary"
+         th:href="@{|/paiements/${p.id}/recu.pdf|}" target="_blank">Reçu PDF</a>
+    </td>
+  </tr>
+
+  <tr th:if="${#lists.isEmpty(paiements)}">
+    <td colspan="8" class="text-center text-muted">Aucun paiement enregistré.</td>
+  </tr>
+  </tbody>
+</table>
+</body>
+</html>
